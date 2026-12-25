@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雅安市地质灾害易发性</title>
+<link rel="icon" href="img/cdut-logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="map" aria-label="雅安市地质灾害易发性地图"></canvas>
+
+  <div class="title-card">
+    <div class="kicker">雅安市 · 地质灾害</div>
+    <h1>地质灾害易发性</h1>
+    <p>随机森林 · 100 m 网格 · 5 级分级</p>
+    <div class="headline"><span id="stat-high-area">—</span> 的高易发区面积，留出验证覆盖 <span id="stat-high-cap">—</span> 的滑坡/崩塌隐患点</div>
+  </div>
+
+  <button id="panel-toggle" class="panel-toggle" aria-label="显示或隐藏图例与图层">图例</button>
+
+  <div class="brand" aria-label="成都理工大学校徽与实习小组">
+    <img src="img/cdut-logo.png" alt="成都理工大学校徽">
+    <span>gis与制图实习24级1-1组</span>
+  </div>
+
+  <aside class="panel">
+    <div class="panel-head">易发性分级</div>
+    <div id="legend" class="legend"></div>
+    <div class="panel-head">图层</div>
+    <div class="toggles">
+      <label><input type="checkbox" id="t-class" checked> 易发性分级</label>
+      <label><input type="checkbox" id="t-points" checked> 隐患点（2024）</label>
+      <label><input type="checkbox" id="t-borders" checked> 县界与注记</label>
+      <label><input type="checkbox" id="t-hill" checked> 山体阴影</label>
+    </div>
+    <div class="panel-head locate-head">定位</div>
+    <select id="county-select" aria-label="定位到县区"></select>
+    <div class="hint">点击地图查看易发性等级；点击红点查看隐患点类型、规模与险情。</div>
+    <div class="panel-foot"><span id="stat-auc">—</span> · 空间块 AUC</div>
+  </aside>
+
+  <div class="zoom-controls">
+    <button id="zoom-in" title="放大" aria-label="放大">＋</button>
+    <button id="zoom-out" title="缩小" aria-label="缩小">－</button>
+    <button id="reset" title="复位" aria-label="复位">⌂</button>
+  </div>
+
+  <div id="popup" class="popup hidden"></div>
+  <div id="loading" class="loading">正在加载地图…</div>
+  <div class="attribution">数据：2024 年雅安市地质灾害隐患点汇总 · 底图：ASTER GDEM 30 m 山体阴影</div>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
