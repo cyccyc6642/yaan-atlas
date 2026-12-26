@@ -3,121 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>雅安市地质灾害图集</title>
-<link rel="icon" href="assets/img/cdut-logo.png">
+<title>雅安市地质灾害易发性</title>
+<link rel="icon" href="img/cdut-logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
-  <header class="topbar">
-    <div class="topbar-left">
-      <div class="kicker">成都理工大学 · GIS 与地图制图综合实习</div>
-      <h1>雅安市地质灾害图集 <span class="en">ATLAS OF GEOLOGICAL HAZARDS · YA'AN</span></h1>
+  <canvas id="map" aria-label="雅安市地质灾害易发性地图"></canvas>
+
+  <div class="title-card">
+    <div class="kicker">雅安市 · 地质灾害</div>
+    <h1>地质灾害易发性</h1>
+    <p>随机森林 · 100 m 网格 · 5 级分级</p>
+    <div class="headline"><span id="stat-high-area">—</span> 的高易发区面积，留出验证覆盖 <span id="stat-high-cap">—</span> 的滑坡/崩塌隐患点</div>
+  </div>
+
+  <button id="panel-toggle" class="panel-toggle" aria-label="显示或隐藏图例与图层">图例</button>
+
+  <div class="brand" aria-label="成都理工大学校徽与实习小组">
+    <img src="img/cdut-logo.png" alt="成都理工大学校徽">
+    <span>gis与制图实习24级1-1组</span>
+  </div>
+
+  <aside class="panel">
+    <div class="panel-head">易发性分级</div>
+    <div id="legend" class="legend"></div>
+    <div class="panel-head">隐患点符号</div>
+    <div id="hazard-legend" class="hazard-legend"></div>
+    <div class="panel-head">图层</div>
+    <div class="toggles">
+      <label><input type="checkbox" id="t-class" checked> 易发性分级</label>
+      <label><input type="checkbox" id="t-points" checked> 隐患点（2024）</label>
+      <label><input type="checkbox" id="t-borders" checked> 县界与注记</label>
+      <label><input type="checkbox" id="t-hill" checked> 山体阴影</label>
+      <label><input type="checkbox" id="t-basemap" checked> 街区底图（放大后）</label>
     </div>
-    <div class="brand" aria-label="成都理工大学校徽与实习小组">
-      <img src="assets/img/cdut-logo.png" alt="成都理工大学校徽">
-      <div class="brand-name">gis与制图实习24级1-1组</div>
-    </div>
-  </header>
+    <div class="panel-head locate-head">定位</div>
+    <select id="county-select" aria-label="定位到县区"></select>
+    <div class="hint">点击地图查看易发性等级；点击符号查看隐患点类型、规模与险情。滚轮或双指放大到高倍后自动叠加街区底图；取消“街区底图”可看易发性分级。</div>
+    <div class="panel-foot"><span id="stat-auc">—</span> · 空间块 AUC</div>
+  </aside>
 
-  <nav class="tabs" role="tablist" aria-label="图集导航">
-    <button class="tab active" data-tab="atlas" role="tab" aria-selected="true">图集浏览</button>
-    <button class="tab" data-tab="interactive" role="tab" aria-selected="false">交互地图</button>
-    <button class="tab" data-tab="about" role="tab" aria-selected="false">图集说明</button>
-    <div class="tabs-right" id="tab-summary"></div>
-  </nav>
+  <div class="zoom-controls">
+    <button id="zoom-in" title="放大" aria-label="放大">＋</button>
+    <button id="zoom-out" title="缩小" aria-label="缩小">－</button>
+    <button id="reset" title="复位" aria-label="复位">⌂</button>
+  </div>
 
-  <main>
-    <section id="tab-atlas" class="tabpanel active">
-      <div class="atlas-layout">
-        <aside class="sidebar">
-          <div class="filter-block">
-            <div class="filter-title">图版类别</div>
-            <div id="category-filters" class="chips"></div>
-          </div>
-          <div class="filter-block">
-            <div class="filter-title">区域</div>
-            <div id="region-filters" class="chips"></div>
-          </div>
-          <div class="list-head"><span>页面列表</span><span id="list-count"></span></div>
-          <div id="page-list" class="page-list"></div>
-        </aside>
-
-        <section class="viewer-wrap">
-          <div class="viewer-toolbar">
-            <div class="tool-group">
-              <button id="prev-btn" title="上一页">← 上一页</button>
-              <button id="next-btn" title="下一页">下一页 →</button>
-              <span id="page-counter" class="counter">— / 29</span>
-            </div>
-            <div class="tool-group">
-              <button id="zoom-out" title="缩小">－</button>
-              <button id="zoom-in" title="放大">＋</button>
-              <button id="fit-btn" title="适应窗口">适应</button>
-              <button id="full-btn" title="全屏">全屏</button>
-              <a id="download-link" class="btn" download>下载本页</a>
-            </div>
-          </div>
-          <div id="viewer" class="viewer">
-            <canvas id="page-canvas" aria-label="图集页面"></canvas>
-            <div id="empty-state" class="empty-state" hidden>没有符合条件的图版，请切换筛选。</div>
-          </div>
-          <div class="page-caption">
-            <h2 id="caption-title">—</h2>
-            <p id="caption-sub">—</p>
-          </div>
-        </section>
-      </div>
-    </section>
-
-    <section id="tab-interactive" class="tabpanel">
-      <div class="interactive-bar">
-        <span>交互地图：易发性分级（100 m）+ 2024 年隐患点。点击符号看类型/规模/险情，点击空白看易发性等级；高倍缩放可看街区底图。</span>
-        <label>定位
-          <select id="interactive-county" aria-label="定位到县区"></select>
-        </label>
-        <a id="open-interactive" href="interactive/index.html" target="_blank" rel="noopener">单独打开 ↗</a>
-      </div>
-      <iframe id="interactive-frame" title="雅安市地质灾害易发性交互地图" src="interactive/index.html?embed=1"></iframe>
-    </section>
-
-    <section id="tab-about" class="tabpanel">
-      <div class="about">
-        <h2>关于本图集</h2>
-        <p>本网页把雅安市 <strong>10 个 aprx 工程</strong>中的地图版面与专题图整合为 <strong>19 幅图版</strong>：可以按<strong>图版类别</strong>与<strong>县区</strong>筛选，点击缩略图切换图版；页面支持缩放、拖动、全屏和键盘翻页。另设“交互地图”页，保留易发性分级与隐患点的点击查询。</p>
-        <div class="about-stats">
-          <div><b id="stat-pages">19</b><span>幅图版</span></div>
-          <div><b id="stat-aprx">10</b><span>个 aprx 工程</span></div>
-          <div><b>8</b><span>个县（区）</span></div>
-          <div><b>2,528</b><span>处隐患点</span></div>
-        </div>
-
-        <h3>图版构成</h3>
-        <ul class="about-list">
-          <li><b>区县图集 9 幅</b>：市域总览 + 雨城区、名山区、荥经县、汉源县、石棉县、天全县、芦山县、宝兴县；A3 横向跨页，页码 1–18。</li>
-          <li><b>市域专题 9 幅</b>：地形坡度与起伏、活动断裂与地震、降雨侵蚀力 R、土地覆被、NDVI、坡度—覆被关系、人口暴露、InSAR、数据说明。</li>
-          <li><b>易发性分析 1 幅</b>：新增随机森林模型（100 m、5 级、空间块交叉验证）的 A3 图。</li>
-        </ul>
-        <p class="small">按要求，区县地图（8 个 A3 工程）、市域底图（1 个工程）和专题工程默认版面不再纳入本图集网页；原始 aprx 仍保留在源文件夹。区县图集页面中现有的“注”行已删除；宝兴、汉源、芦山 3 个图集跨页已补齐页脚。专题图 1–8 底部仅保留一行“数据来源”；专题1读图提示只保留第一句；图例色块和字号已加大。</p>
-
-        <h3>当前展示的 aprx 工程</h3>
-        <div id="aprx-list" class="aprx-list"></div>
-        <p class="small">统计当前实际展示图版所引用的 aprx；<code>.backups</code> 下的副本不重复计入。</p>
-
-        <h3>数据与制图</h3>
-        <p>隐患点：2024 年雅安市地质灾害隐患点汇总表（按市界裁剪后 2,528 处）；地形：ASTER GDEM v3 30 m；地表覆盖：GlobeLand30 2020；NDVI：GEE 2023；降雨侵蚀力：2014–2022；人口：WorldPop 2026；基础地理：1:25 万公众版；历史地震：USGS ComCat M≥5。统一采用 CGCS2000 / Albers 等面积圆锥，A3 版面。专题图版为 Yaan_Thematic_A3.aprx 的 9 幅单页图；区县图集 9 幅为对应 aprx 布局的 150 dpi 导出。</p>
-
-        <h3>使用说明</h3>
-        <p>左侧先选类别与区域，再点击页面；鼠标滚轮缩放、按住拖动，<kbd>←</kbd>/<kbd>→</kbd> 翻页，<kbd>+</kbd>/<kbd>-</kbd> 缩放，<kbd>0</kbd> 适应，<kbd>f</kbd> 全屏。“交互地图”可单独打开，也可在页面内直接操作；“下载本页”保存当前图版高清图（WebP）。交互地图中隐患点以形状/颜色区分类型、大小表示险情等级，放大到高倍后叠加高德街区底图。</p>
-
-        <h3>校徽与团队</h3>
-        <p>右上角为成都理工大学校徽，下方为 <strong>gis与制图实习24级1-1组</strong>。校徽图形取自公开校徽矢量库（urongda）中的成都理工大学新校标；如学校有官方发布版本，可直接替换 <code>assets/img/cdut-logo.png</code>。本网页为 GIS 与地图制图综合实习课程成果，模型结果为<strong>相对易发性</strong>，不等同于灾害发生概率。</p>
-        <p class="small">交互地图的模型说明与局限（缺岩性、调查可达性偏差、InSAR 覆盖 61.7% 未入主模型、100 m 尺度等）见“易发性评价”页面与报告；本页只做图集整合与展示。</p>
-      </div>
-    </section>
-  </main>
+  <div id="popup" class="popup hidden"></div>
+  <div id="loading" class="loading">正在加载地图…</div>
+  <div class="attribution">数据：2024 年雅安市地质灾害隐患点汇总 · 底图：ASTER GDEM 30 m 山体阴影 · 高倍街区底图：高德地图（GCJ-02 纠偏后叠加）</div>
 </div>
-<script src="catalog.js"></script>
+<script src="data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
